@@ -1,0 +1,42 @@
+AUTOMOBILE LOSS NOTICE
+Policy Number: AUTO-2024-88231
+Name of Insured: Rajesh Kumar Sharma
+Insured's Mailing Address: 14 MG Road, Bengaluru, Karnataka 560001
+Date of Birth: 15/06/1982
+Primary Phone #: 9845012345
+Primary E-Mail Address: rajesh.sharma@email.com
+
+Carrier: HDFC ERGO General Insurance
+NAIC Code: 12345
+Policy Number: AUTO-2024-88231
+Line of Business: Private Passenger Auto
+
+Location of Loss: Outer Ring Road, near Marathahalli, Bengaluru
+Street: Outer Ring Road
+City, State, Zip: Bengaluru, Karnataka 560037
+Country: India
+Date of Loss: 14/03/2024  Time: 09:30 AM
+
+Description of Accident: Insured vehicle was rear-ended at a traffic signal by an
+unknown vehicle. Minor rear bumper damage sustained. No injuries reported by insured
+or any witnesses. Other vehicle fled the scene before details could be noted.
+
+VEH # 1  Year: 2020  Make: Maruti Suzuki  Model: Swift Dzire
+Body Type: Sedan
+V.I.N.: MA3FJEB1S00123456
+Plate Number: KA03MN4567  State: KA
+
+Owner's Name and Address: Rajesh Kumar Sharma (same as insured)
+Driver's Name and Address: Rajesh Kumar Sharma (same as insured)
+Relation to Insured: Self  Date of Birth: 15/06/1982
+Driver's License Number: KA0119820012345  State: KA  Purpose of Use: Personal
+
+Describe Damage: Rear bumper cracked, tail light assembly broken, boot lid misaligned
+Estimate Amount: 18500
+Where Can Vehicle Be Seen?: Authorised Maruti Service Centre, Whitefield, Bengaluru
+When Can Vehicle Be Seen?: 15/03/2024
+
+Police or Fire Department Contacted: Yes
+Report Number: BLR-2024-031422
+
+Child Seat: N / N / N

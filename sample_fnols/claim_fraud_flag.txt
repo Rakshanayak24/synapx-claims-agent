@@ -1,0 +1,31 @@
+FNOL – Property & Motor Claim
+Policy Number: COM-2024-77110
+Policyholder Name: Arun Mehta Enterprises
+Contact: Arun Mehta
+Phone: 9123456789
+Email: arun.mehta.biz@gmail.com
+
+Carrier: New India Assurance
+Claim Type: Comprehensive Motor + Cargo
+
+Date of Loss: 20/03/2024
+Time: 11:00 PM
+Location of Loss: Abandoned industrial area, Taloja MIDC, Navi Mumbai
+
+Description of Accident: Claimant alleges vehicle and cargo were stolen overnight.
+However, witness accounts are inconsistent with the stated timeline. GPS data
+appears to have been disabled before the alleged incident. Assessor notes suggest
+the claim may be staged. There are also inconsistencies in odometer reading vs
+travel logs submitted. Preliminary investigation has flagged this as potentially
+fraudulent activity requiring escalation.
+
+VIN: MH43BK2019991234
+Plate Number: MH43BK2222
+Make: Ashok Leyland
+Model: Dost
+Year: 2019
+
+Estimated Damage: 850000
+Claimant: Arun Mehta Enterprises
+Report Number: NMB-2024-00312
+Attachments: Driver statement, contradictory GPS logs, CCTV (unavailable)

@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synapx · Claims Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #1e2330;
+    --border2: #252c3d;
+    --accent: #4f7fff;
+    --accent2: #7c5cfc;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #a855f7;
+    --text: #e8eaf0;
+    --muted: #6b7394;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --head: 'Syne', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── noise overlay ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── header ── */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,12,16,.85);
+    backdrop-filter: blur(12px);
+    position: sticky; top: 0; z-index: 100;
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .logo-text {
+    font-family: var(--head);
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.5px;
+  }
+  .logo-text span { color: var(--accent); }
+
+  .header-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--border2);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  /* ── layout ── */
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px;
+    position: relative; z-index: 1;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 60px 0 40px;
+  }
+  .hero h1 {
+    font-family: var(--head);
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 40%, var(--muted));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+  .hero p {
+    color: var(--muted);
+    font-size: 16px;
+    font-weight: 300;
+    max-width: 520px;
+    margin: 0 auto 32px;
+  }
+
+  /* ── pills ── */
+  .pills {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+    margin-bottom: 48px;
+  }
+  .pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid;
+    cursor: default;
+  }
+  .pill-blue  { color: var(--accent); border-color: rgba(79,127,255,.3); background: rgba(79,127,255,.07); }
+  .pill-green { color: var(--green);  border-color: rgba(34,197,94,.3);  background: rgba(34,197,94,.07); }
+  .pill-amber { color: var(--amber);  border-color: rgba(245,158,11,.3); background: rgba(245,158,11,.07); }
+  .pill-red   { color: var(--red);    border-color: rgba(239,68,68,.3);  background: rgba(239,68,68,.07); }
+  .pill-purple{ color: var(--purple); border-color: rgba(168,85,247,.3); background: rgba(168,85,247,.07); }
+
+  /* ── main grid ── */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+  /* ── panel ── */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .panel-header h2 {
+    font-family: var(--head);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .3px;
+  }
+  .panel-icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+  }
+  .icon-blue   { background: rgba(79,127,255,.15); }
+  .icon-green  { background: rgba(34,197,94,.15); }
+  .icon-purple { background: rgba(168,85,247,.15); }
+
+  /* ── textarea ── */
+  .input-area {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.7;
+    resize: vertical;
+    min-height: 320px;
+    padding: 20px;
+  }
+
+  /* ── sample selector ── */
+  .sample-bar {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  }
+  .sample-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-right: 4px;
+  }
+  .sample-btn {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .sample-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── process button ── */
+  .btn-row {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+  }
+  .btn-process {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-family: var(--head);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    cursor: pointer;
+    transition: opacity .15s, transform .1s;
+  }
+  .btn-process:hover { opacity: .9; transform: translateY(-1px); }
+  .btn-process:active { transform: translateY(0); }
+  .btn-process:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+  /* ── result panel ── */
+  .result-inner { padding: 20px; }
+
+  .route-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-family: var(--head);
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 16px;
+  }
+  .route-fast    { background: rgba(34,197,94,.12);  color: var(--green);  border: 1px solid rgba(34,197,94,.3); }
+  .route-manual  { background: rgba(245,158,11,.12); color: var(--amber);  border: 1px solid rgba(245,158,11,.3); }
+  .route-invest  { background: rgba(239,68,68,.12);  color: var(--red);    border: 1px solid rgba(239,68,68,.3); }
+  .route-special { background: rgba(168,85,247,.12); color: var(--purple); border: 1px solid rgba(168,85,247,.3); }
+
+  .reasoning-box {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #b0b8d0;
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+
+  /* ── field grid ── */
+  .field-section-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin: 16px 0 8px;
+  }
+  .field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .field-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .field-key {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .8px;
+  }
+  .field-val {
+    font-size: 12px;
+    color: var(--text);
+    word-break: break-all;
+  }
+  .field-null { color: var(--border2); font-style: italic; }
+
+  /* ── missing fields ── */
+  .missing-list {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-bottom: 12px;
+  }
+  .missing-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 5px;
+    background: rgba(239,68,68,.1);
+    border: 1px solid rgba(239,68,68,.25);
+    color: var(--red);
+  }
+
+  /* ── flags ── */
+  .flag-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 8px 12px;
+    background: rgba(245,158,11,.06);
+    border: 1px solid rgba(245,158,11,.2);
+    border-radius: 8px;
+    font-size: 12px;
+    color: #d4a847;
+    margin-bottom: 6px;
+  }
+  .flag-icon { flex-shrink: 0; margin-top: 1px; }
+
+  /* ── JSON view ── */
+  .json-toggle {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 5px 12px;
+    cursor: pointer;
+    margin-top: 16px;
+    transition: all .15s;
+    display: block;
+    width: 100%;
+  }
+  .json-toggle:hover { border-color: var(--accent); color: var(--accent); }
+  .json-box {
+    margin-top: 10px;
+    background: #080a0e;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.8;
+    color: #7ec8e3;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 400px;
+    overflow-y: auto;
+    display: none;
+  }
+  .json-box.show { display: block; }
+
+  /* ── spinner ── */
+  .spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .6s linear infinite;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── placeholder ── */
+  .placeholder {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 60px 20px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .placeholder-icon {
+    font-size: 40px;
+    opacity: .4;
+  }
+  .placeholder p { font-size: 13px; }
+
+  /* ── metrics row ── */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 700px) { .metrics { grid-template-columns: 1fr 1fr; } }
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .metric-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .metric-val {
+    font-family: var(--head);
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .metric-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🛡️</div>
+    <div class="logo-text">Syn<span>apx</span></div>
+  </div>
+  <div class="header-badge">Claims Intelligence v1.0</div>
+</header>
+
+<div class="container">
+
+  <div class="hero">
+    <h1>Autonomous FNOL<br>Processing Agent</h1>
+    <p>Paste any insurance claim document. The agent extracts, validates, and routes it in milliseconds.</p>
+    <div class="pills">
+      <div class="pill pill-green">✓ Fast-track</div>
+      <div class="pill pill-amber">⚠ Manual Review</div>
+      <div class="pill pill-red">⚑ Investigation Flag</div>
+      <div class="pill pill-purple">+ Specialist Queue</div>
+      <div class="pill pill-blue">20+ Fields Extracted</div>
+    </div>
+  </div>
+
+  <div class="metrics" id="metricsRow">
+    <div class="metric-card">
+      <div class="metric-label">Claims Processed</div>
+      <div class="metric-val" id="mTotal" style="color:var(--accent)">0</div>
+      <div class="metric-sub">this session</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Fast-tracked</div>
+      <div class="metric-val" id="mFast" style="color:var(--green)">0</div>
+      <div class="metric-sub">auto-approved</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Flagged</div>
+      <div class="metric-val" id="mFlag" style="color:var(--red)">0</div>
+      <div class="metric-sub">investigation</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Avg. Process Time</div>
+      <div class="metric-val" id="mTime" style="color:var(--amber)">—</div>
+      <div class="metric-sub">milliseconds</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- Input panel -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-icon icon-blue">📄</div>
+        <h2>FNOL Document Input</h2>
+      </div>
+      <textarea class="input-area" id="fnolInput" placeholder="Paste your FNOL document text here...
+
+Example fields the agent will extract:
+• Policy Number
+• Policyholder Name
+• Date &amp; Time of Loss
+• Location of Loss
+• Incident Description
+• Claimant Details
+• Vehicle / Asset Info
+• Estimated Damage
+• Attachments
+...and more"></textarea>
+      <div class="sample-bar">
+        <span class="sample-label">Load sample:</span>
+        <button class="sample-btn" onclick="loadSample(0)">Fast-track</button>
+        <button class="sample-btn" onclick="loadSample(1)">Injury</button>
+        <button class="sample-btn" onclick="loadSample(2)">Fraud Flag</button>
+        <button class="sample-btn" onclick="loadSample(3)">Missing Fields</button>
+        <button class="sample-btn" onclick="loadSample(4)">High Value</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn-process" id="processBtn" onclick="processClaim()">
+          ⚡ Process Claim
+        </button>
+      </div>
+    </div>
+
+    <!-- Output panel -->
+    <div class="panel" id="outputPanel">
+      <div class="panel-header">
+        <div class="panel-icon icon-green">📊</div>
+        <h2>Analysis Result</h2>
+      </div>
+      <div id="resultContent">
+        <div class="placeholder">
+          <div class="placeholder-icon">🔍</div>
+          <p>Paste a claim document on the left<br>and click <strong>Process Claim</strong> to analyse it.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const SAMPLES = [
+  // Fast-track
+  `AUTOMOBILE LOSS NOTICE
+Policy Number: AUTO-2024-88231
+Name of Insured: Rajesh Kumar Sharma
+Insured's Mailing Address: 14 MG Road, Bengaluru, Karnataka 560001
+Primary Phone #: 9845012345
+Primary E-Mail Address: rajesh.sharma@email.com
+
+Carrier: HDFC ERGO General Insurance
+NAIC Code: 12345
+Line of Business: Private Passenger Auto
+
+Location of Loss: Outer Ring Road, near Marathahalli, Bengaluru
+Date of Loss: 14/03/2024  Time: 09:30 AM
+
+Description of Accident: Insured vehicle was rear-ended at a traffic signal by an
+unknown vehicle. Minor rear bumper damage. No injuries reported.
+
+VEH # 1  Year: 2020  Make: Maruti Suzuki  Model: Swift Dzire
+Body Type: Sedan
+V.I.N.: MA3FJEB1S00123456
+Plate Number: KA03MN4567  State: KA
+
+Claimant: Rajesh Kumar Sharma
+Relation to Insured: Self
+Describe Damage: Rear bumper cracked, tail light assembly broken
+Estimate Amount: 18500
+Claim Type: Own Damage
+Police or Fire Department Contacted: Yes
+Report Number: BLR-2024-031422`,
+
+  // Injury
+  `FIRST NOTICE OF LOSS – Motor Vehicle Accident
+Policy Number: MV-POL-2024-00541
+Policyholder Name: Priya Venkataraman
+Phone: 9912345678
+Email: priya.v@example.com
+
+Carrier: Bajaj Allianz General Insurance
+Claim Type: Bodily Injury / Third Party
+
+Date of Loss: 02/04/2024  Time: 07:15 AM
+Location of Loss: NH-44 near Secunderabad Railway Overbridge, Hyderabad
+
+Description of Accident: Claimant was a pedestrian struck by insured's vehicle.
+Claimant sustained fractures to the left leg and was hospitalized at Yashoda Hospital
+for 8 days. Medical bills total INR 145000. Whiplash also suspected.
+
+Asset Type: Commercial Vehicle
+Asset ID: TS09EK7732  Make: Tata  Model: Ace  Year: 2019
+
+Claimant: Suresh Babu Nair
+Contact Phone: 9988776655
+
+Estimated Damage: 195000
+Attachments: Hospital discharge summary, medical bills, police FIR, photos
+Report Number: HYD-TR-2024-8821`,
+
+  // Fraud
+  `FNOL – Property & Motor Claim
+Policy Number: COM-2024-77110
+Policyholder Name: Arun Mehta Enterprises
+Phone: 9123456789
+Email: arun.mehta.biz@gmail.com
+
+Carrier: New India Assurance
+Claim Type: Comprehensive Motor + Cargo
+
+Date of Loss: 20/03/2024  Time: 11:00 PM
+Location of Loss: Abandoned industrial area, Taloja MIDC, Navi Mumbai
+
+Description of Accident: Claimant alleges vehicle and cargo were stolen overnight.
+However, witness accounts are inconsistent with the stated timeline. GPS data
+appears to have been disabled. Assessor notes suggest the claim may be staged.
+Inconsistencies in odometer reading flagged as potentially fraudulent activity.
+
+VIN: MH43BK2019991234  Make: Ashok Leyland  Model: Dost  Year: 2019
+Asset Type: Commercial Truck
+
+Claimant: Arun Mehta Enterprises
+Estimated Damage: 850000
+Report Number: NMB-2024-00312`,
+
+  // Missing fields
+  `Insurance Claim Form
+Policy Number:
+Policyholder:
+
+Date of Loss: 10/04/2024  Time: 03:45 PM
+Location of Loss: Pune-Mumbai Expressway, near Khopoli toll plaza
+
+Description of Accident: Vehicle skidded off road during heavy rain and struck
+the median barrier. Driver was unhurt. Significant front-end damage.
+
+Vehicle Make: Honda  Model: City  Year: 2021
+Plate Number: MH12AB1234
+VIN: 1HGCM82633A004352
+
+Estimate Amount: 72000
+Claimant:
+Claim Type: Own Damage`,
+
+  // High value
+  `ACORD Motor Claim – FNOL
+Policy Number: HDFC-2023-MOT-99201
+Policyholder Name: Sundar Krishnamurthy
+Address: 22, Boat Club Road, Chennai 600028
+Phone: 9444123456
+Email: sundar.k@businessmail.in
+
+Carrier: HDFC ERGO General Insurance
+NAIC Code: 13456
+Line of Business: Commercial Auto
+
+Date of Loss: 05/04/2024  Time: 06:00 AM
+Location of Loss: Anna Salai, near Gemini Flyover, Chennai
+
+Description of Accident: Insured vehicle collided with a stationary bus that had
+broken down in the fast lane without hazard lights. Both vehicles sustained
+significant damage. Insured driver has minor cuts, treated at outpatient facility.
+
+VIN: TN09BZ5555512345  Make: Toyota  Model: Innova Crysta  Year: 2022
+Plate Number: TN09BZ5555
+
+Claimant: Sundar Krishnamurthy
+Third Party: Chennai Metropolitan Transport Corporation
+Estimated Damage: 320000
+Report Number: CHN-2024-044901
+Attachments: Police FIR, photos (12), Toyota workshop estimate`
+];
+
+function loadSample(i) {
+  document.getElementById('fnolInput').value = SAMPLES[i];
+}
+
+// ── session counters ──
+let sessionTotal = 0, sessionFast = 0, sessionFlag = 0, totalMs = 0;
+
+function updateMetrics(route, ms) {
+  sessionTotal++;
+  if (route === 'Fast-track') sessionFast++;
+  if (route === 'Investigation Flag') sessionFlag++;
+  totalMs += ms;
+  document.getElementById('mTotal').textContent = sessionTotal;
+  document.getElementById('mFast').textContent = sessionFast;
+  document.getElementById('mFlag').textContent = sessionFlag;
+  document.getElementById('mTime').textContent = Math.round(totalMs / sessionTotal);
+}
+
+// ── field extraction (JS port of Python logic) ──
+function extract(text) {
+  const f = {};
+  const re = (pats) => { for (const p of pats) { const m = text.match(new RegExp(p,'is')); if (m && m[1] && m[1].trim().length>=2) return m[1].replace(/\s+/g,' ').trim(); } return null; };
+
+  f.policyNumber = re([
+    'Policy\\s*Number[:\\s]+([A-Z0-9\\-]{4,20})',
+    'POLICY\\s*NUMBER[:\\s]+([A-Z0-9\\-]{4,20})',
+  ]);
+  f.policyholderName = re([
+    'Policyholder\\s*Name[:\\s]+([^\\n,]{3,60})',
+    'Name\\s+of\\s+Insured[^\\n]*\\n([A-Za-z ,\\.]{3,60})',
+  ]);
+  f.incidentDate = re(['Date\\s+of\\s+Loss[:\\s]+(\\d{1,2}[/\\-]\\d{1,2}[/\\-]\\d{2,4})','DATE\\s+OF\\s+LOSS[:\\s]+(\\d{1,2}[/\\-]\\d{1,2}[/\\-]\\d{2,4})']);
+  f.incidentTime = re(['Time[:\\s]+(\\d{1,2}:\\d{2}\\s*(?:AM|PM|am|pm)?)','TIME[:\\s]+(\\d{1,2}:\\d{2}\\s*(?:AM|PM|am|pm)?)']);
+  f.incidentLocation = re(['Location\\s+of\\s+Loss[:\\s]+([^\\n]{5,100})','LOCATION\\s+OF\\s+LOSS[:\\s]+([^\\n]{5,100})']);
+  f.incidentDescription = re(['Description\\s+of\\s+Accident[:\\s]+([^\\n]{10,300})','Description[:\\s]+([^\\n]{10,300})']);
+  f.claimantName = re(['Claimant[:\\s]+([^\\n,]{3,60})','Claimant\\s*Name[:\\s]+([^\\n,]{3,60})']);
+  f.contactPhone = re(['Phone[:\\s]+(\\(?\\d{10}\\)?)','Primary\\s+Phone[:\\s]+(\\(?\\d{10}\\)?)']);
+  f.contactEmail = re(['Email[:\\s]+([\\w\\.\\-]+@[\\w\\.\\-]+\\.\\w{2,})','E-Mail[:\\s]+([\\w\\.\\-]+@[\\w\\.\\-]+\\.\\w{2,})']);
+  f.assetType = re(['Asset\\s+Type[:\\s]+([^\\n,]{2,40})','Body\\s+Type[:\\s]+([^\\n,]{2,40})','Line\\s+of\\s+Business[:\\s]+([^\\n,]{2,40})','Vehicle\\s+Type[:\\s]+([^\\n,]{2,40})']);
+  f.assetId = re(['V\\.?I\\.?N\\.?[:\\s]+([A-HJ-NPR-Z0-9]{17})','VIN[:\\s]+([A-HJ-NPR-Z0-9]{17})','Plate\\s*Number[:\\s]+([A-Z0-9\\- ]{3,10})','Asset\\s+ID[:\\s]+([A-Z0-9\\-]{4,20})']);
+  f.assetMake = re(['Make[:\\s]+([^\\n,]{2,30})']);
+  f.assetModel = re(['Model[:\\s]+([^\\n,]{2,30})']);
+  f.assetYear = re(['Year[:\\s]+((19|20)\\d{2})']);
+  f.estimatedDamage = re(['Estimate\\s*(?:Amount|d\\s*Damage)[:\\s]+(?:USD|Rs\\.?|₹|\\$|INR)?\\s*([\\d,]+(?:\\.\\d{1,2})?)','Estimated\\s*Damage[:\\s]+(?:USD|Rs\\.?|₹|\\$|INR)?\\s*([\\d,]+(?:\\.\\d{1,2})?)']);
+  f.claimType = re(['Claim\\s*Type[:\\s]+([^\\n,]{3,50})','Type\\s+of\\s+Claim[:\\s]+([^\\n,]{3,50})']);
+  f.attachments = re(['Attachments?[:\\s]+([^\\n]{3,200})']);
+  f.reportNumber = re(['Report\\s*Number[:\\s]+([A-Z0-9\\-]{3,20})','Police\\s+Report[:\\s]+([A-Z0-9\\-]{3,20})']);
+  f.carrierName = re(['Carrier[:\\s]+([^\\n]{3,60})']);
+  f.naicCode = re(['NAIC\\s*Code[:\\s]+(\\d{4,6})','NAIC[:\\s]+(\\d{4,6})']);
+
+  const dmgRaw = f.estimatedDamage;
+  f.estimatedDamageNumeric = dmgRaw ? parseFloat(dmgRaw.replace(/,/g,'')) : null;
+
+  const injuryRe = /\b(injur|bodily|hospital|medical|whiplash|fracture|death|fatal)\b/i;
+  f.injuryDetected = injuryRe.test(text);
+  if (f.injuryDetected && !f.claimType) f.claimType = 'injury (inferred)';
+
+  const fraudRe = /\b(fraud|fraudulent|staged|inconsistent|fabricat|suspicious)\b/i;
+  f.fraudKeywordsDetected = fraudRe.test(text);
+
+  return f;
+}
+
+const MANDATORY = ['policyNumber','policyholderName','incidentDate','incidentLocation','incidentDescription','claimantName','assetType','estimatedDamage','claimType'];
+
+function validate(fields, text) {
+  const missing = MANDATORY.filter(k => !fields[k]);
+  const flags = [];
+  if (fields.fraudKeywordsDetected) flags.push('Fraud-indicative keywords detected in document text.');
+  if (fields.injuryDetected) flags.push('Injury-related language detected – specialist review may be required.');
+  const n = fields.estimatedDamageNumeric;
+  if (n !== null && n > 10_000_000) flags.push(`Unusually high damage estimate (${n.toLocaleString()}) – manual review recommended.`);
+  if (fields.incidentDate && !fields.incidentTime) flags.push('Incident time not recorded.');
+  return { missing, flags };
+}
+
+function route(fields, missing, flags) {
+  if (fields.fraudKeywordsDetected)
+    return ['Investigation Flag','Fraud-indicative language was detected in the document. Claim escalated to the Investigation team for deeper scrutiny before any payout.'];
+  const ct = (fields.claimType||'').toLowerCase();
+  if (ct.includes('injury') || fields.injuryDetected)
+    return ['Specialist Queue','Claim type is identified as involving bodily injury. Routed to the Specialist Queue for medical liability assessment.'];
+  if (missing.length)
+    return ['Manual Review',`The following mandatory fields are absent: ${missing.join(', ')}. Routed to Manual Review for follow-up with the insured.`];
+  const n = fields.estimatedDamageNumeric;
+  if (n !== null) {
+    if (n < 25000) return ['Fast-track',`All mandatory fields are present and the estimated damage (₹${n.toLocaleString()}) is below the ₹25,000 threshold. Claim qualifies for automated fast-track processing.`];
+    return ['Manual Review',`Estimated damage (₹${n.toLocaleString()}) meets or exceeds the ₹25,000 threshold. High-value claims require manual adjuster review before approval.`];
+  }
+  return ['Manual Review','Unable to determine estimated damage. Defaulting to Manual Review.'];
+}
+
+function routeClass(r) {
+  if (r==='Fast-track') return 'route-fast';
+  if (r==='Investigation Flag') return 'route-invest';
+  if (r==='Specialist Queue') return 'route-special';
+  return 'route-manual';
+}
+function routeIcon(r) {
+  if (r==='Fast-track') return '✓';
+  if (r==='Investigation Flag') return '⚑';
+  if (r==='Specialist Queue') return '+';
+  return '⚠';
+}
+
+function renderFields(fields) {
+  const SKIP = ['estimatedDamageNumeric','injuryDetected','fraudKeywordsDetected'];
+  const POLICY_FIELDS = ['policyNumber','policyholderName','effectiveDateStart','effectiveDateEnd','carrierName','naicCode'];
+  const INCIDENT_FIELDS = ['incidentDate','incidentTime','incidentLocation','incidentDescription'];
+  const PARTY_FIELDS = ['claimantName','thirdPartyNames','contactPhone','contactEmail'];
+  const ASSET_FIELDS = ['assetType','assetId','assetMake','assetModel','assetYear','estimatedDamage'];
+  const META_FIELDS = ['claimType','attachments','reportNumber'];
+  const sections = [
+    ['Policy Information', POLICY_FIELDS],
+    ['Incident Information', INCIDENT_FIELDS],
+    ['Involved Parties', PARTY_FIELDS],
+    ['Asset Details', ASSET_FIELDS],
+    ['Claim Metadata', META_FIELDS],
+  ];
+  let html = '';
+  for (const [title, keys] of sections) {
+    html += `<div class="field-section-title">${title}</div><div class="field-grid">`;
+    for (const k of keys) {
+      const v = fields[k];
+      html += `<div class="field-item">
+        <div class="field-key">${k.replace(/([A-Z])/g,' $1').trim()}</div>
+        <div class="field-val ${v ? '' : 'field-null'}">${v || 'not found'}</div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+  return html;
+}
+
+function processClaim() {
+  const text = document.getElementById('fnolInput').value.trim();
+  if (!text) { alert('Please paste an FNOL document first.'); return; }
+
+  const btn = document.getElementById('processBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Processing…';
+
+  setTimeout(() => {
+    const t0 = performance.now();
+    const fields = extract(text);
+    const { missing, flags } = validate(fields, text);
+    const [recommendedRoute, reasoning] = route(fields, missing, flags);
+    const ms = Math.round(performance.now() - t0);
+
+    updateMetrics(recommendedRoute, ms);
+
+    const result = { extractedFields: fields, missingFields: missing, validationFlags: flags, recommendedRoute, reasoning };
+
+    const rc = routeClass(recommendedRoute);
+    const ri = routeIcon(recommendedRoute);
+
+    let html = `<div class="result-inner">`;
+    html += `<div class="route-badge ${rc}">${ri} ${recommendedRoute}</div>`;
+    html += `<div class="reasoning-box">${reasoning}</div>`;
+
+    if (missing.length) {
+      html += `<div class="field-section-title">⚠ Missing Mandatory Fields</div><div class="missing-list">`;
+      for (const m of missing) html += `<span class="missing-tag">${m}</span>`;
+      html += `</div>`;
+    }
+    if (flags.length) {
+      html += `<div class="field-section-title">Validation Flags</div>`;
+      for (const f of flags) html += `<div class="flag-item"><span class="flag-icon">⚑</span>${f}</div>`;
+    }
+
+    html += renderFields(fields);
+
+    html += `<button class="json-toggle" onclick="this.nextElementSibling.classList.toggle('show')">{ } View raw JSON output</button>`;
+    html += `<div class="json-box">${JSON.stringify(result, null, 2)}</div>`;
+    html += `</div>`;
+
+    document.getElementById('resultContent').innerHTML = html;
+    btn.disabled = false;
+    btn.innerHTML = '⚡ Process Claim';
+  }, 120);
+}
+</script>
+</body>
+</html>

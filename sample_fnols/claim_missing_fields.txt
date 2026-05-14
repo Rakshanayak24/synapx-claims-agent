@@ -1,0 +1,24 @@
+Insurance Claim Form – Incomplete Submission
+Policy Number:
+Policyholder:
+
+Date of Loss: 10/04/2024
+Time: 03:45 PM
+
+Location of Loss: Pune-Mumbai Expressway, near Khopoli toll plaza
+
+Description of Accident: Vehicle skidded off road during heavy rain and struck
+the median barrier. Driver was unhurt. Vehicle sustained significant front-end
+damage. Weather conditions were poor; road was waterlogged.
+
+Vehicle Make: Honda
+Vehicle Model: City ZX
+Year: 2021
+Plate Number: MH12AB1234
+VIN: 1HGCM82633A004352
+
+Estimate Amount: 72000
+Claimant:
+Claim Type: Own Damage
+
+Attachments: Two photographs (front damage)

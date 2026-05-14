@@ -1,0 +1,43 @@
+ACORD Motor Claim – First Notice of Loss
+Policy Number: HDFC-2023-MOT-99201
+Policyholder Name: Sundar Krishnamurthy
+Address: 22, Boat Club Road, Chennai 600028
+DOB: 12/04/1975
+Phone: 9444123456
+Email: sundar.k@businessmail.in
+
+Carrier: HDFC ERGO General Insurance
+NAIC Code: 13456
+Line of Business: Commercial Auto
+
+Date of Loss: 05/04/2024
+Time: 06:00 AM
+Location of Loss: Anna Salai, near Gemini Flyover, Chennai
+
+Description of Accident: Insured's vehicle collided with a stationary CMTC bus
+that had broken down in the fast lane without hazard lights. Both vehicles
+sustained significant damage. No fatalities. Insured driver has minor cuts on
+forearm, treated at outpatient facility. Rear passengers were unharmed.
+
+VIN: TN09BZ5555512345
+Plate Number: TN09BZ5555
+Make: Toyota
+Model: Innova Crysta GX
+Year: 2022
+
+Owner: Sundar Krishnamurthy (same as insured)
+Driver: Sundar Krishnamurthy (same as insured)
+Relation to Insured: Self
+
+Claimant: Sundar Krishnamurthy
+Third Party: Chennai Metropolitan Transport Corporation (bus owner)
+Contact Email: transport@cmtc.in
+
+Describe Damage: Front end completely crumpled, airbags deployed, bonnet totalled
+Estimate Amount: 320000
+Where Can Vehicle Be Seen?: Authorized Toyota Workshop, Egmore, Chennai
+When Can Vehicle Be Seen?: 06/04/2024
+
+Police Contacted: Yes
+Report Number: CHN-2024-044901
+Attachments: Police FIR, photos (12), repair estimate from Toyota workshop
